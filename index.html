@@ -145,9 +145,11 @@ input[type=text],input[type=tel],input[type=date],select,textarea{padding:9px 10
 .item .pts{font-size:13px;padding:1px 6px;background:#E6ECF6;color:var(--azul)}
 .btns{margin-top:8px;gap:6px}
 .opt{padding:8px;font-size:14px}
-.foto{margin-top:8px}
-.foto label.b{padding:6px 10px;font-size:13px}
-.foto img{height:48px;width:48px}
+.foto{margin-top:8px;flex-wrap:wrap}
+.foto label.b{padding:9px 12px;font-size:13px;min-height:40px;display:inline-flex;align-items:center;gap:5px;border:1px solid var(--linea);background:var(--papel);color:var(--azul);-webkit-tap-highlight-color:transparent}
+.foto label.b.cam{background:#fff;border-color:var(--azul);font-weight:700}
+.foto span[id^="fw"]{display:inline-flex;align-items:center;gap:8px}
+.foto img{height:52px;width:52px;border-radius:6px;object-fit:cover;border:1px solid var(--linea)}
 .item textarea{margin-top:8px;min-height:38px;font-size:14px;padding:7px 9px}
 .sig{height:120px}
 .main{padding:12px;font-size:15px;margin-top:8px}
@@ -364,6 +366,11 @@ function pintarItems(){
     html+=`<div class="item" id="it${i}">
      <div class="hd"><div class="n">${it.n}</div><div><div class="t">${it.t}</div>${it.d?`<div class="d">${it.d}</div>`:""}</div><div class="pts">${it.w} pts</div></div>
      <div class="btns"><button class="opt si" data-i="${i}" data-v="si">Cumple</button><button class="opt no" data-i="${i}" data-v="no">No cumple</button></div>
+     <div class="foto">
+       <label class="b cam">📷 Tomar foto<input type="file" accept="image/*" capture="environment" data-foto="${i}"></label>
+       <label class="b">🖼️ Galería<input type="file" accept="image/*" data-foto="${i}"></label>
+       <span id="fw${i}"></span>
+     </div>
      <textarea data-obs="${i}" placeholder="Observación (opcional)"></textarea>
     </div>`;
   });
@@ -380,7 +387,7 @@ function ponerArea(area){
 }
 document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>{
   if(b.dataset.area===AREA)return;
-  if(state.some(x=>x.v||x.obs)&&!confirm("Cambiar de sección borra lo que marcaste en el checklist. ¿Continuar?"))return;
+  if(state.some(x=>x.v||x.obs||x.foto)&&!confirm("Cambiar de sección borra lo que marcaste en el checklist. ¿Continuar?"))return;
   currentId=null;ponerArea(b.dataset.area);
 }));
 pintarItems();
@@ -511,7 +518,7 @@ function vistaPrevia(){
     if(it.sec!==secPrev){h+=`<div class="rp-sec">${it.z}</div>`;secPrev=it.sec;}
     h+=`<div class="rp-it"><div class="row"><div class="n cond" style="font-weight:800;font-size:22px;color:var(--rojo);min-width:22px">${it.n}</div>
       <div style="font-weight:600">${it.t}</div><span class="tag" style="background:${ok?"var(--ok)":"var(--bad)"}">${ok?`✓ ${it.w}/${it.w}`:`✗ 0/${it.w}`}</span></div>
-      ${s.obs?`<div class="obs">${esc(s.obs)}</div>`:""}</div>`;
+      ${s.obs?`<div class="obs">${esc(s.obs)}</div>`:""}${s.foto?`<img src="${s.foto}" alt="Foto punto ${it.n}">`:""}</div>`;
   });
   const g=$("general").value.trim();
   if(g)h+=`<div class="rp-it"><div class="row"><b>Observación general</b></div><div class="obs">${esc(g)}</div></div>`;
@@ -546,6 +553,7 @@ function pintarItem(i){
   card.classList.remove("si","no");if(s.v)card.classList.add(s.v);
   card.querySelectorAll(".opt").forEach(x=>x.classList.toggle("on",x.dataset.v===s.v));
   card.querySelector("textarea").value=s.obs||"";
+  const fw=$("fw"+i);if(fw)fw.innerHTML=s.foto?`<img src="${s.foto}" alt="Foto punto ${i+1}"><button class="x" data-i="${i}">Quitar</button>`:"";
 }
 async function cargar(rec){
   ponerArea(rec.area||"carnes");
